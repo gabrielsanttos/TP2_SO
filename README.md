@@ -4,7 +4,7 @@ Trabalho prático 2 da disciplina de Sistemas Operacionais (2026/2). Este reposi
 
 O objetivo do trabalho é demonstrar as vantagens da utilização de Threads e os ganhos de desempenho proporcionados.
 
-##Estrutura
+## Estrutura
 
 ```text
 TP2_SO/
