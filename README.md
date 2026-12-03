@@ -29,6 +29,7 @@ TP2_SO/
 Para compilar um questão específica:
 
 ```sh
+mkdir -p bin
 javac -d bin src/questao1/*.java
 javac -d bin src/questao2/*.java
 javac -d bin src/questao3/*.java
@@ -36,6 +37,7 @@ javac -d bin src/questao3/*.java
 
 Para compilar todos os arquivos:
 ```sh
+mkdir -p bin
 javac -d bin $(find src -name '*.java')
 ```
 
