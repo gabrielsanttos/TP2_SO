@@ -11,14 +11,14 @@ TP2_SO/
 ├── README.md
 ├── src/
 │   ├── questao1
-│   |   ├── q1_seq.java
-│   |   └── q1_threads.java
+│   |   ├── q1Seq.java
+│   |   └── q1Threads.java
 │   ├── questao2
-│   |   ├── q2_seq.java
-│   |   └── q2_threads.java
+│   |   ├── q2Seq.java
+│   |   └── q2Threads.java
 |   ├── questao3
-|   |   ├── navegador_seq.java
-|   |   └── navegador_threads.java   
+|   |   ├── navegadorSeq.java
+|   |   └── navegadorThreads.java   
 ├── bin/
 |   └──  # arquivos compilados
 └── docs/
@@ -43,12 +43,12 @@ javac -d bin $(find src -name '*.java')
 
 Para executar os programas
 ```sh
-java -cp bin questao1.q1_seq
-java -cp bin questao1.q1_threads
-java -cp bin questao2.q2_seq
-java -cp bin questao2.q2_threads
-java -cp bin questao3.navegador_seq
-java -cp bin questao3.navegador_threads
+java -cp bin questao1.Q1Sequencial
+java -cp bin questao1.Q1Threads
+java -cp bin questao2.Q2Sequencial
+java -cp bin questao2.Q2Threads
+java -cp bin questao3.NavegadorSequencial
+java -cp bin questao3.NavegadorThreads
 
 ```
 
