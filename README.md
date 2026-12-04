@@ -30,8 +30,8 @@ Para compilar um questão específica:
 
 ```sh
 mkdir -p bin
-javac -d bin src/questao1/*.java
-javac -d bin src/questao2/*.java
+javac -d bin src/util/Cronometro.java src/questao1/*.java
+javac -d bin src/util/Cronometro.java src/questao2/*.java
 javac -d bin src/questao3/*.java
 ```
 
