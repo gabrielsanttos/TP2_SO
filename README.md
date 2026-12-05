@@ -52,4 +52,14 @@ java -cp bin questao3.NavegadorThreads
 
 ```
 
+### Questao 3: navegador web simulado
+
+As duas versoes permitem abrir paginas individuais ou lotes de paginas,
+consultar o estado das abas e fecha-las. O carregamento e simulado no
+terminal, em etapas, sem acessar a internet. A versao sequencial carrega
+cada pagina antes de voltar ao menu; a versao com threads recebe o numero
+de workers na inicializacao, agenda o lote e permite acompanhar os estados
+enquanto as paginas sao carregadas concorrentemente. O atraso por etapa e
+configuravel nas duas versoes para facilitar a demonstracao.
+
 

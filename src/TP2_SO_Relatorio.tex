@@ -1,0 +1,286 @@
+
+\documentclass[12pt,a4paper]{article}
+
+% ------------------------------------------------
+% PACOTES
+% ------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{hyperref}
+
+\geometry{
+    top=3cm,
+    bottom=2cm,
+    left=3cm,
+    right=2cm
+}
+
+\onehalfspacing
+
+% ------------------------------------------------
+% IDENTIFICAÇÃO
+% ------------------------------------------------
+\title{
+    \textbf{Trabalho Prático 2}\\
+    \large Programação Paralela com Threads
+}
+
+\author{
+    Universidade Federal do Amazonas\\
+    Instituto de Computação\\
+    Sistemas Operacionais\\[0.5cm]
+       \large\textbf{Alunos:}\\
+        \large\textit{Adrielly Silva de Souza}\\
+        \large\textit{Gabriel Conceição dos Santos}\\
+        \large\textit{Pedro Vinicius Weil Montenegro II}\\
+}
+
+\date{2026/2}
+
+% ------------------------------------------------
+% DOCUMENTO
+% ------------------------------------------------
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Este relatório apresenta o desenvolvimento e a avaliação de
+programas sequenciais e paralelos utilizando threads.
+São descritas as implementações, as configurações utilizadas
+nos experimentos e os resultados obtidos nas três questões
+do trabalho prático.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% =================================================
+\section{Introdução}
+% =================================================
+
+Apresentar brevemente o objetivo do trabalho e sua relação
+com os conceitos de programação paralela e threads.
+
+Explicar que o trabalho envolve a implementação de versões
+sequenciais e paralelas de algoritmos, além da simulação
+de uma aplicação que utiliza threads.
+
+Apresentar os objetivos gerais:
+\begin{itemize}
+    \item Compreender o funcionamento das threads;
+    \item Implementar soluções sequenciais e paralelas;
+    \item Comparar o desempenho das implementações;
+    \item Demonstrar situações em que o uso de threads
+    oferece vantagens.
+\end{itemize}
+
+% =================================================
+\section{Questão 1 -- Produto Escalar de Vetores}
+% =================================================
+
+\subsection{Descrição do problema}
+
+Descrever o problema do cálculo do produto escalar entre
+dois vetores e apresentar o objetivo da comparação entre
+as versões sequencial e paralela.
+
+\subsection{Implementação sequencial}
+
+Descrever como o cálculo foi realizado sem o uso de threads,
+apresentando a lógica geral do algoritmo.
+
+\subsection{Implementação paralela}
+
+Explicar como o cálculo foi dividido entre as threads,
+como foi definida a quantidade de threads e como os
+resultados parciais foram combinados.
+
+\subsection{Configurações dos experimentos}
+
+Informar:
+\begin{itemize}
+    \item Os tamanhos dos vetores utilizados;
+    \item As quantidades de threads testadas;
+    \item As características dos computadores utilizados;
+    \item O ambiente de execução e as condições dos testes.
+\end{itemize}
+
+\subsection{Resultados obtidos}
+
+Apresentar os tempos de execução das versões sequencial
+e paralela.
+
+Incluir tabelas com os resultados das diferentes
+configurações de computadores e quantidades de threads.
+
+\begin{table}[H]
+    \centering
+    \caption{Modelo de tabela para os resultados da Questão 1}
+    \begin{tabular}{cccc}
+        \toprule
+        Tamanho do vetor & Threads & Tempo (s) & Speedup \\
+        \midrule
+        -- & -- & -- & -- \\
+        -- & -- & -- & -- \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Inserir o gráfico comparando o tempo de execução das
+versões sequencial e paralela em função do tamanho
+dos vetores.
+
+\begin{figure}[H]
+    \centering
+    % Inserir o gráfico dos resultados
+    \caption{Comparação do tempo de execução do produto escalar}
+    \label{fig:produto-escalar}
+\end{figure}
+
+\subsection{Análise dos resultados}
+
+Analisar:
+\begin{itemize}
+    \item A diferença entre os tempos sequencial e paralelo;
+    \item O impacto do tamanho dos vetores;
+    \item O impacto da quantidade de threads;
+    \item As diferenças observadas entre os computadores;
+    \item As configurações que apresentaram melhor desempenho.
+\end{itemize}
+
+% =================================================
+\section{Questão 2 -- Multiplicação de Matrizes}
+% =================================================
+
+\subsection{Descrição do problema}
+
+Apresentar o problema da multiplicação de duas matrizes
+e o objetivo da implementação sequencial e paralela.
+
+\subsection{Implementação sequencial}
+
+Descrever a lógica utilizada para realizar a multiplicação
+das matrizes sem o uso de threads.
+
+\subsection{Implementação paralela}
+
+Explicar como as tarefas foram distribuídas entre as
+threads, incluindo a estratégia de divisão do trabalho
+e a quantidade de threads utilizada.
+
+\subsection{Configurações dos experimentos}
+
+Informar:
+\begin{itemize}
+    \item As dimensões das matrizes testadas;
+    \item As quantidades de threads utilizadas;
+    \item O ambiente de execução;
+    \item Os critérios utilizados para comparar as versões.
+\end{itemize}
+
+\subsection{Resultados obtidos}
+
+Apresentar tabelas com os tempos de execução das versões
+sequencial e paralela e os respectivos valores de speedup.
+
+\subsection{Análise dos resultados}
+
+Discutir o desempenho das implementações, identificando
+as configurações que apresentaram melhores resultados
+e o impacto da quantidade de threads no processamento.
+
+% =================================================
+\section{Questão 3 -- Simulação de um Navegador Web}
+% =================================================
+
+\subsection{Descrição da aplicação escolhida}
+
+Apresentar a aplicação escolhida pela equipe: um navegador
+web simulado.
+
+Explicar a proposta da simulação, suas funcionalidades
+principais e a relação da aplicação com o uso de threads.
+
+\subsection{Funcionalidades implementadas}
+
+Descrever as funcionalidades disponibilizadas ao usuário
+na simulação, como navegação, abas e carregamento de páginas,
+conforme efetivamente implementado pela equipe.
+
+\subsection{Versão sequencial}
+
+Explicar como a aplicação funciona sem o uso de threads,
+descrevendo como as ações são executadas.
+
+\subsection{Versão paralela}
+
+Explicar como as threads são utilizadas na aplicação,
+quais tarefas são executadas concorrentemente e como
+a quantidade de threads é definida pelo usuário.
+
+\subsection{Demonstração do funcionamento das threads}
+
+Descrever como a equipe tornou visível o funcionamento
+das threads durante a execução.
+
+Apresentar exemplos de saídas do programa, registros
+de execução ou capturas de tela que demonstrem as
+atividades realizadas pelas threads.
+
+\subsection{Comparação entre as versões}
+
+Comparar o comportamento da versão sequencial com o da
+versão paralela, destacando as diferenças observadas
+na execução e as vantagens do uso de threads.
+
+Caso tenham sido realizadas medições de desempenho,
+apresentar os tempos de execução e o speedup obtido.
+
+% =================================================
+\section{Considerações Finais}
+% =================================================
+
+Apresentar uma síntese dos resultados e dos conhecimentos
+obtidos com o desenvolvimento do trabalho.
+
+Comentar o que foi observado sobre:
+\begin{itemize}
+    \item As vantagens e limitações da programação paralela;
+    \item A influência da quantidade de threads no desempenho;
+    \item As diferenças entre execução sequencial e paralela;
+    \item A aplicação prática de threads na simulação escolhida.
+\end{itemize}
+
+% =================================================
+\section{Referências}
+% =================================================
+
+Registrar todas as fontes utilizadas no desenvolvimento
+do trabalho, incluindo materiais didáticos, documentação,
+sites, livros e ferramentas de inteligência artificial.
+
+% Exemplos:
+% \begin{thebibliography}{9}
+% \bibitem{referencia}
+% Autor. Título. Ano. Disponível em: URL.
+% \end{thebibliography}
+
+% =================================================
+\appendix
+\section{Apêndice A -- Códigos e materiais complementares}
+% =================================================
+
+Incluir, se necessário, materiais complementares,
+trechos relevantes de código ou informações adicionais
+que ajudem a compreender as implementações.
+
+\end{document}
