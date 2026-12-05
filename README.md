@@ -38,7 +38,7 @@ Para compilar uma questão específica:
 ```sh
 mkdir -p bin
 javac -d bin src/util/*.java src/questao1/*.java
-javac -d bin src/util/Cronometro.java src/questao2/*.java
+javac -d bin src/util/*.java src/questao2/*.java
 javac -d bin src/util/*.java src/questao3/*.java
 ```
 
@@ -83,6 +83,29 @@ Máquina: AMD Ryzen 7 7735HS (8 núcleos / 16 threads), 7 GB de RAM, OpenJDK 25.
 
 O speedup é baixo porque o produto escalar faz apenas uma multiplicação e uma soma para cada par de elementos lido. O gargalo é a largura de banda da memória, não a CPU: com poucas threads a memória já está saturada, e mais threads não aceleram o cálculo. Faltam medir outros tamanhos de vetor e pelo menos mais duas máquinas, como pede o enunciado.
 
+## Questão 2 — Multiplicação de matrizes
+
+Os dois programas leem as linhas de A, as colunas de A (iguais às linhas de B) e as colunas de B (no `Q2Threads`, também a quantidade de threads). Entradas inválidas (zero, negativos ou texto) são recusadas e pedidas novamente.
+
+- **Matrizes:** `int[][]` com valores aleatórios entre 1 e 1000, gerados com sementes fixas; o resultado é `long[][]`. Matrizes com todas as dimensões até 10 são impressas.
+- **Algoritmo:** ordem i-k-j, que percorre B e C linha a linha e aproveita melhor a cache. As duas versões usam o mesmo método para calcular cada linha.
+- **Versão paralela:** as threads pegam blocos de até 8 linhas de C por meio de um `AtomicInteger`; ao terminar um bloco, cada uma pega o próximo. Cada linha é escrita por uma só thread, e a principal espera todas com `join()`. Não são criadas mais threads do que linhas.
+- **Conferência:** no fim, o `Q2Threads` compara a matriz com a da versão sequencial e avisa se forem diferentes.
+- **Medição (`util/Medidor`):** 3 execuções de aquecimento, descartadas, seguidas de 5 medidas (média, mediana e mínimo). Na versão paralela, o tempo inclui criar, executar e esperar as threads.
+- **Registro em CSV:** cada execução acrescenta uma linha em `resultados/q2.csv`. A coluna `tamanho` guarda as linhas de A e a coluna `resultado`, a soma dos elementos de C. Em matrizes não quadradas, as dimensões vão junto do nome do programa.
+
+### Resultados preliminares
+
+Máquina com 4 CPUs lógicas. Matrizes 1000 x 1000, tempo mediano.
+
+| Versão     | Tempo (ms) | Speedup (Ts/Tp) |
+|------------|-----------:|----------------:|
+| Sequencial |      732,0 |            1,00 |
+| 4 threads  |      233,1 |            3,14 |
+
+A versão sequencial oscilou (mínimo de 589,5 ms), então a medição deve ser repetida. Faltam outros tamanhos e quantidades de threads e pelo menos mais duas máquinas.
+
+
 ## Questão 3 — Navegador de internet simulado
 
 As duas versões abrem a mesma janela (Swing), com uma aba para cada página e um painel "Atividade e threads" que mostra qual thread executou cada etapa. As mesmas mensagens também são impressas no terminal. Cada página passa por três etapas simuladas com `Thread.sleep`: resolver o endereço, baixar o HTML e os recursos, e renderizar. O tempo de cada etapa é configurável. Não há acesso real à internet.
@@ -116,4 +139,3 @@ Exemplo: lote de 6 páginas com 200 ms por etapa.
 | Com threads | 3 | 1.211 | 3.600 | 2,97 |
 
 Como as etapas são esperas (`sleep`) e não cálculo, o speedup fica próximo do número de threads, até o número de páginas. Diferente da Q1, aqui o número de núcleos da CPU quase não influencia, porque as threads passam a maior parte do tempo esperando, como num download real.
-
