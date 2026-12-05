@@ -18,3 +18,11 @@ data_hora,programa,paginas,threads,atraso_ms,tempo_ms,tempo_sequencial_esperado_
 2026-12-04T22:32:56,MedirLote-threads,12,6,100,641.459,3600,5.612,0,false,Intel(R) Core(TM) i7-5557U CPU @ 3.10GHz,4,3970,Linux 6.8.0-151-generic (amd64),Ubuntu 21.0.13.1
 2026-12-04T22:32:57,MedirLote-threads,12,12,100,341.715,3600,10.535,0,false,Intel(R) Core(TM) i7-5557U CPU @ 3.10GHz,4,3970,Linux 6.8.0-151-generic (amd64),Ubuntu 21.0.13.1
 2026-12-04T22:32:57,MedirLote-threads,12,16,100,333.536,3600,10.793,0,false,Intel(R) Core(TM) i7-5557U CPU @ 3.10GHz,4,3970,Linux 6.8.0-151-generic (amd64),Ubuntu 21.0.13.1
+2026-12-04T23:09:10,MedirLote-sequencial,12,1,100,3639.677,3600,0.989,0,false,Intel(R) Core(TM) i7-6770HQ CPU @ 2.60GHz,8,3970,Linux 7.0.0-44-generic (amd64),Ubuntu 21.0.13.1
+2026-12-04T23:09:14,MedirLote-threads,12,1,100,3647.473,3600,0.987,0,false,Intel(R) Core(TM) i7-6770HQ CPU @ 2.60GHz,8,3970,Linux 7.0.0-44-generic (amd64),Ubuntu 21.0.13.1
+2026-12-04T23:09:16,MedirLote-threads,12,2,100,1838.587,3600,1.958,0,false,Intel(R) Core(TM) i7-6770HQ CPU @ 2.60GHz,8,3970,Linux 7.0.0-44-generic (amd64),Ubuntu 21.0.13.1
+2026-12-04T23:09:17,MedirLote-threads,12,3,100,1237.825,3600,2.908,0,false,Intel(R) Core(TM) i7-6770HQ CPU @ 2.60GHz,8,3970,Linux 7.0.0-44-generic (amd64),Ubuntu 21.0.13.1
+2026-12-04T23:09:19,MedirLote-threads,12,4,100,934.602,3600,3.852,0,false,Intel(R) Core(TM) i7-6770HQ CPU @ 2.60GHz,8,3970,Linux 7.0.0-44-generic (amd64),Ubuntu 21.0.13.1
+2026-12-04T23:09:19,MedirLote-threads,12,6,100,638.166,3600,5.641,0,false,Intel(R) Core(TM) i7-6770HQ CPU @ 2.60GHz,8,3970,Linux 7.0.0-44-generic (amd64),Ubuntu 21.0.13.1
+2026-12-04T23:09:20,MedirLote-threads,12,12,100,335.369,3600,10.734,0,false,Intel(R) Core(TM) i7-6770HQ CPU @ 2.60GHz,8,3970,Linux 7.0.0-44-generic (amd64),Ubuntu 21.0.13.1
+2026-12-04T23:09:20,MedirLote-threads,12,16,100,337.692,3600,10.661,0,false,Intel(R) Core(TM) i7-6770HQ CPU @ 2.60GHz,8,3970,Linux 7.0.0-44-generic (amd64),Ubuntu 21.0.13.1
