@@ -1,25 +1,24 @@
 package questao1;
 
-import java.util.*;
+import java.util.Scanner;
+import util.Medidor;
 import util.ProdutoEscalar;
 
 public class Q1Sequencial {
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         Scanner scan = new Scanner(System.in);
-        System.out.println("Digite a quantidade de elementos dos vetores: ");
 
-        double tamVetores = 0;
-        tamVetores = scan.nextDouble();
+        int tamVetores = ProdutoEscalar.lerInteiroPositivo(scan,
+                "Digite a quantidade de elementos dos vetores: ");
 
-        ArrayList<Integer> vetor1 = ProdutoEscalar.criaVetor(tamVetores);
-        ArrayList<Integer> vetor2 = ProdutoEscalar.criaVetor(tamVetores);
+        int[] vetor1 = ProdutoEscalar.criaVetor(tamVetores, ProdutoEscalar.SEMENTE_VETOR1);
+        int[] vetor2 = ProdutoEscalar.criaVetor(tamVetores, ProdutoEscalar.SEMENTE_VETOR2);
+        System.out.println("Vetores criados com " + tamVetores + " elementos cada");
 
-        //System.out.println(mostraVetor(vetor1));
-        //System.out.println(mostraVetor(vetor2));
+        Medidor.Resultado r = Medidor.medir(() -> ProdutoEscalar.produtoEscalar(vetor1, vetor2));
 
-
-        System.out.println("Resultado do produto escalar = " 
-                            + ProdutoEscalar.produtoEscalar(vetor1, vetor2));
+        System.out.println("Resultado do produto escalar = " + r.valor());
+        Medidor.imprimir(r);
+        Medidor.salvarCsv("resultados/q1.csv", "Q1Sequencial", tamVetores, 1, r);
     }
-
 }
