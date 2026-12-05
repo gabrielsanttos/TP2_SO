@@ -1,13 +1,7 @@
 package util;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
-import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
-import java.util.Locale;
 import java.util.function.LongSupplier;
 
 /**
@@ -46,7 +40,7 @@ public class Medidor {
 
     private static final String CABECALHO_CSV =
             "data_hora,programa,tamanho,threads,media_ms,mediana_ms,minimo_ms,resultado,"
-            + "cpu,nucleos_logicos,memoria_max_jvm_mb,sistema_operacional,java";
+            + InfoMaquina.CABECALHO_CSV;
 
     /**
      * Acrescenta uma linha com a medição e os dados da máquina ao arquivo CSV
@@ -56,39 +50,20 @@ public class Medidor {
      */
     public static void salvarCsv(String arquivo, String programa, long tamanho, int threads, Resultado r) {
         String linha = String.join(",",
-                LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS).toString(),
-                campo(programa),
+                RegistroCsv.dataHoraAgora(),
+                RegistroCsv.campo(programa),
                 String.valueOf(tamanho),
                 String.valueOf(threads),
-                String.format(Locale.ROOT, "%.3f", r.mediaMs()),
-                String.format(Locale.ROOT, "%.3f", r.medianaMs()),
-                String.format(Locale.ROOT, "%.3f", r.minimoMs()),
+                RegistroCsv.numero(r.mediaMs()),
+                RegistroCsv.numero(r.medianaMs()),
+                RegistroCsv.numero(r.minimoMs()),
                 String.valueOf(r.valor()),
-                campo(InfoMaquina.modeloCpu()),
-                String.valueOf(InfoMaquina.nucleosLogicos()),
-                String.valueOf(InfoMaquina.memoriaMaxJvmMb()),
-                campo(InfoMaquina.sistemaOperacional()),
-                campo(InfoMaquina.versaoJava()));
-
+                InfoMaquina.camposCsv());
         try {
-            Path caminho = Path.of(arquivo);
-            if (caminho.getParent() != null) Files.createDirectories(caminho.getParent());
-            if (!Files.exists(caminho)) {
-                Files.writeString(caminho, CABECALHO_CSV + System.lineSeparator());
-            }
-            Files.writeString(caminho, linha + System.lineSeparator(), StandardOpenOption.APPEND);
-            System.out.println("Medição salva em " + caminho.toAbsolutePath());
+            System.out.println("Medição salva em " + RegistroCsv.acrescentar(arquivo, CABECALHO_CSV, linha));
         } catch (IOException e) {
             System.out.println("Aviso: não foi possível salvar em " + arquivo + ": " + e.getMessage());
         }
-    }
-
-    /** Coloca o texto entre aspas se ele tiver vírgula ou aspas (padrão CSV). */
-    private static String campo(String texto) {
-        if (texto.contains(",") || texto.contains("\"")) {
-            return "\"" + texto.replace("\"", "\"\"") + "\"";
-        }
-        return texto;
     }
 
     public static void imprimir(Resultado r) {

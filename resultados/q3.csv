@@ -1,0 +1,4 @@
+data_hora,programa,paginas,threads,atraso_ms,tempo_ms,tempo_sequencial_esperado_ms,speedup_estimado,nao_concluidas,pool_alterado,cpu,nucleos_logicos,memoria_max_jvm_mb,sistema_operacional,java
+2026-12-04T21:26:13,NavegadorSequencial,6,1,500,9231.120,9000,0.975,0,false,AMD Ryzen 7 7735HS with Radeon Graphics,16,1810,Linux 7.0.0-44-generic (amd64),Ubuntu 25.0.5.1
+2026-12-04T21:26:36,NavegadorThreads,6,3,500,3014.097,9000,2.986,0,false,AMD Ryzen 7 7735HS with Radeon Graphics,16,1810,Linux 7.0.0-44-generic (amd64),Ubuntu 25.0.5.1
+2026-12-04T21:26:41,NavegadorThreads,6,3,500,3003.601,9000,2.996,1,false,AMD Ryzen 7 7735HS with Radeon Graphics,16,1810,Linux 7.0.0-44-generic (amd64),Ubuntu 25.0.5.1

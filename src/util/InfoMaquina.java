@@ -8,6 +8,19 @@ import java.nio.file.Path;
 
 /** Informações da máquina onde o programa está rodando, para registrar junto dos tempos. */
 public class InfoMaquina {
+    /** Colunas devolvidas por camposCsv(), para compor o cabeçalho dos CSVs. */
+    public static final String CABECALHO_CSV =
+            "cpu,nucleos_logicos,memoria_max_jvm_mb,sistema_operacional,java";
+
+    /** Dados da máquina já formatados como campos de CSV, na ordem de CABECALHO_CSV. */
+    public static String camposCsv() {
+        return String.join(",",
+                RegistroCsv.campo(modeloCpu()),
+                String.valueOf(nucleosLogicos()),
+                String.valueOf(memoriaMaxJvmMb()),
+                RegistroCsv.campo(sistemaOperacional()),
+                RegistroCsv.campo(versaoJava()));
+    }
 
     public static int nucleosLogicos() {
         return Runtime.getRuntime().availableProcessors();
