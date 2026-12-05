@@ -1,31 +1,42 @@
 package questao1;
 
-import java.lang.reflect.Array;
-import java.util.*;
-import util.Cronometro;
-import  util.ProdutoEscalar;
+import java.util.Scanner;
+import util.Medidor;
+import util.ProdutoEscalar;
 
 public class Q1Threads {
-    public static void main(String args[]) {
-        //Definição do Scanner
+    public static void main(String[] args) {
         Scanner scan = new Scanner(System.in);
 
-        //Pedindo o número de threads como entrada
         int cores = Runtime.getRuntime().availableProcessors();
         System.out.println("Sua máquina possui " + cores + " núcleos de processamento");
-        System.out.println("Quantidade de threads:");
-        int numThreads = scan.nextInt();
+        int numThreads = ProdutoEscalar.lerInteiroPositivo(scan, "Quantidade de threads:");
+        int tamVetores = ProdutoEscalar.lerInteiroPositivo(scan,
+                "Digite a quantidade de elementos dos vetores: ");
 
-        //Pedindo a quantidade de elementos nos vetores
-        System.out.println("Digite a quantidade de elementos dos vetores: ");
-        double tamVetores =  scan.nextDouble();
+        // Mesmas sementes do Q1Sequencial: os vetores são idênticos nos dois programas
+        int[] vetor1 = ProdutoEscalar.criaVetor(tamVetores, ProdutoEscalar.SEMENTE_VETOR1);
+        int[] vetor2 = ProdutoEscalar.criaVetor(tamVetores, ProdutoEscalar.SEMENTE_VETOR2);
+        System.out.println("Vetores criados com " + tamVetores + " elementos cada");
 
-        //Povoando os vetores
-        ArrayList<Integer> vetor1 = criaVetor(tamVetores);
-        ArrayList<Integer> vetor2 = criaVetor(tamVetores);
+        // O tempo medido inclui criar, executar e aguardar (join) as threads
+        Medidor.Resultado r = Medidor.medir(() -> {
+            try {
+                return ProdutoEscalar.produtoEscalarParalelo(vetor1, vetor2, numThreads);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new RuntimeException(e);
+            }
+        });
 
-        Thread[] ts = new Thread[numThreads];
+        System.out.println("Resultado do produto escalar = " + r.valor());
+        System.out.println("Threads utilizadas: " + numThreads);
+        Medidor.imprimir(r);
+
+        // Conferência: o resultado paralelo tem que ser igual ao sequencial
+        long esperado = ProdutoEscalar.produtoEscalar(vetor1, vetor2);
+        System.out.println(r.valor() == esperado
+                ? "Conferência: resultado igual ao da versão sequencial"
+                : "ERRO: resultado difere da versão sequencial (" + esperado + ")");
     }
-
-
 }
