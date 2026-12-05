@@ -5,6 +5,10 @@ import java.util.List;
 import java.util.Scanner;
 
 final class NavegadorSimulado {
+    interface Atualizador {
+        void atualizar(String estado, String mensagem);
+    }
+
     static final class Aba {
         final int id;
         final String url;
@@ -107,20 +111,32 @@ final class NavegadorSimulado {
     }
 
     static void carregarPagina(Aba aba, int atraso) throws InterruptedException {
+        carregarPagina(aba, atraso, (estado, mensagem) -> { });
+    }
+
+    static void carregarPagina(Aba aba, int atraso, Atualizador atualizador)
+            throws InterruptedException {
         String thread = Thread.currentThread().getName();
-        aba.estado = "CARREGANDO";
-        imprimir("[Aba " + aba.id + "][" + thread + "] Iniciando " + aba.url);
+        atualizar(aba, "CARREGANDO", "Iniciando em " + thread + ": " + aba.url, atualizador);
         String[] etapas = {
             "Resolvendo endereco",
             "Baixando HTML e recursos",
             "Renderizando pagina"
         };
         for (String etapa : etapas) {
-            imprimir("[Aba " + aba.id + "][" + thread + "] " + etapa + "...");
+            atualizar(aba, "CARREGANDO - " + etapa,
+                    etapa + " (thread: " + thread + ")", atualizador);
             Thread.sleep(atraso);
         }
-        aba.estado = "CONCLUIDA";
-        imprimir("[Aba " + aba.id + "][" + thread + "] Pagina carregada: " + aba.url);
+        atualizar(aba, "CONCLUIDA", "Pagina carregada em " + thread + ": " + aba.url,
+                atualizador);
+    }
+
+    private static void atualizar(
+            Aba aba, String estado, String mensagem, Atualizador atualizador) {
+        aba.estado = estado;
+        imprimir("[Aba " + aba.id + "][" + Thread.currentThread().getName() + "] " + mensagem);
+        atualizador.atualizar(estado, mensagem);
     }
 
     static void imprimir(String mensagem) {
@@ -129,7 +145,7 @@ final class NavegadorSimulado {
         }
     }
 
-    private static String normalizarUrl(String entrada) {
+    static String normalizarUrl(String entrada) {
         if (entrada.startsWith("http://") || entrada.startsWith("https://")) {
             return entrada;
         }
