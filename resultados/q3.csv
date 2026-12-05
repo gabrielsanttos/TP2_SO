@@ -2,3 +2,11 @@ data_hora,programa,paginas,threads,atraso_ms,tempo_ms,tempo_sequencial_esperado_
 2026-12-04T21:26:13,NavegadorSequencial,6,1,500,9231.120,9000,0.975,0,false,AMD Ryzen 7 7735HS with Radeon Graphics,16,1810,Linux 7.0.0-44-generic (amd64),Ubuntu 25.0.5.1
 2026-12-04T21:26:36,NavegadorThreads,6,3,500,3014.097,9000,2.986,0,false,AMD Ryzen 7 7735HS with Radeon Graphics,16,1810,Linux 7.0.0-44-generic (amd64),Ubuntu 25.0.5.1
 2026-12-04T21:26:41,NavegadorThreads,6,3,500,3003.601,9000,2.996,1,false,AMD Ryzen 7 7735HS with Radeon Graphics,16,1810,Linux 7.0.0-44-generic (amd64),Ubuntu 25.0.5.1
+2026-12-04T22:16:19,MedirLote-sequencial,12,1,100,3627.664,3600,0.992,0,false,AMD Ryzen 7 7735HS with Radeon Graphics,16,1810,Linux 7.0.0-44-generic (amd64),Ubuntu 25.0.5.1
+2026-12-04T22:16:23,MedirLote-threads,12,1,100,3635.752,3600,0.990,0,false,AMD Ryzen 7 7735HS with Radeon Graphics,16,1810,Linux 7.0.0-44-generic (amd64),Ubuntu 25.0.5.1
+2026-12-04T22:16:25,MedirLote-threads,12,2,100,1830.020,3600,1.967,0,false,AMD Ryzen 7 7735HS with Radeon Graphics,16,1810,Linux 7.0.0-44-generic (amd64),Ubuntu 25.0.5.1
+2026-12-04T22:16:26,MedirLote-threads,12,3,100,1222.925,3600,2.944,0,false,AMD Ryzen 7 7735HS with Radeon Graphics,16,1810,Linux 7.0.0-44-generic (amd64),Ubuntu 25.0.5.1
+2026-12-04T22:16:27,MedirLote-threads,12,4,100,923.140,3600,3.900,0,false,AMD Ryzen 7 7735HS with Radeon Graphics,16,1810,Linux 7.0.0-44-generic (amd64),Ubuntu 25.0.5.1
+2026-12-04T22:16:28,MedirLote-threads,12,6,100,618.429,3600,5.821,0,false,AMD Ryzen 7 7735HS with Radeon Graphics,16,1810,Linux 7.0.0-44-generic (amd64),Ubuntu 25.0.5.1
+2026-12-04T22:16:28,MedirLote-threads,12,12,100,319.960,3600,11.251,0,false,AMD Ryzen 7 7735HS with Radeon Graphics,16,1810,Linux 7.0.0-44-generic (amd64),Ubuntu 25.0.5.1
+2026-12-04T22:16:28,MedirLote-threads,12,16,100,320.889,3600,11.219,0,false,AMD Ryzen 7 7735HS with Radeon Graphics,16,1810,Linux 7.0.0-44-generic (amd64),Ubuntu 25.0.5.1

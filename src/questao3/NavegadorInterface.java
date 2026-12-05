@@ -13,7 +13,6 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -43,8 +42,6 @@ import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import questao3.NavegadorSimulado.Aba;
-import util.InfoMaquina;
-import util.RegistroCsv;
 
 /**
  * Janela do navegador simulado, usada pelas duas versões.
@@ -58,11 +55,6 @@ import util.RegistroCsv;
  * para que o progresso apareça na tela.
  */
 final class NavegadorInterface {
-    private static final String ARQUIVO_CSV = "resultados/q3.csv";
-    private static final String CABECALHO_CSV =
-            "data_hora,programa,paginas,threads,atraso_ms,tempo_ms,"
-            + "tempo_sequencial_esperado_ms,speedup_estimado,nao_concluidas,pool_alterado,"
-            + InfoMaquina.CABECALHO_CSV;
     private static final Color COR_BLOQUEADA = new Color(180, 0, 0);
     private static final Color COR_LIVRE = new Color(0, 110, 0);
 
@@ -429,42 +421,10 @@ final class NavegadorInterface {
     private void concluirLote(Lote lote) {
         double tempoMs = (System.nanoTime() - lote.inicio) / 1_000_000.0;
         int paginas = lote.abas.size();
-        long esperado = NavegadorSimulado.tempoSequencialEsperadoMs(paginas, lote.atrasoMs);
-        double speedup = tempoMs > 0 ? esperado / tempoMs : 0;
         long naoConcluidas = lote.abas.stream().filter(a -> !CONCLUIDA.equals(a.estado)).count();
-
-        List<String> linhas = new ArrayList<>();
-        linhas.add(String.format("== Lote %d terminado: %d páginas em %.0f ms com %d thread(s).",
-                lote.id, paginas, tempoMs, lote.threads));
-        linhas.add(String.format("   Uma página por vez: ~%d ms  ->  speedup estimado = %.2f",
-                esperado, speedup));
-        if (naoConcluidas > 0) {
-            linhas.add("   Atenção: " + naoConcluidas
-                    + " página(s) não foram concluídas; o tempo não é comparável.");
-        }
-        if (lote.poolAlterado) {
-            linhas.add("   Atenção: o número de threads mudou durante o lote;"
-                    + " o tempo não é comparável.");
-        }
-
-        String linhaCsv = String.join(",",
-                RegistroCsv.dataHoraAgora(),
-                paralelo ? "NavegadorThreads" : "NavegadorSequencial",
-                String.valueOf(paginas),
-                String.valueOf(lote.threads),
-                String.valueOf(lote.atrasoMs),
-                RegistroCsv.numero(tempoMs),
-                String.valueOf(esperado),
-                RegistroCsv.numero(speedup),
-                String.valueOf(naoConcluidas),
-                String.valueOf(lote.poolAlterado),
-                InfoMaquina.camposCsv());
-        try {
-            linhas.add("   Medição salva em " + RegistroCsv.acrescentar(ARQUIVO_CSV, CABECALHO_CSV, linhaCsv));
-        } catch (IOException e) {
-            linhas.add("   Aviso: não foi possível salvar em " + ARQUIVO_CSV + ": " + e.getMessage());
-        }
-
+        List<String> linhas = NavegadorSimulado.registrarLote(
+                paralelo ? "NavegadorThreads" : "NavegadorSequencial", lote.id, paginas,
+                lote.threads, lote.atrasoMs, tempoMs, naoConcluidas, lote.poolAlterado);
         for (String linha : linhas) {
             NavegadorSimulado.imprimir(linha);
         }

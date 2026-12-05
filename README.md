@@ -20,7 +20,8 @@ TP2_SO/
 │   │   ├── NavegadorSequencial.java   # inicia a interface no modo sequencial
 │   │   ├── NavegadorThreads.java      # inicia a interface no modo com threads
 │   │   ├── NavegadorInterface.java    # janela Swing usada pelos dois modos
-│   │   └── NavegadorSimulado.java     # aba e carregamento simulado de páginas
+│   │   ├── NavegadorSimulado.java     # aba, carregamento simulado e CSV dos lotes
+│   │   └── MedirLote.java             # mede um lote pelo terminal (usado pelo script)
 │   └── util/
 │       ├── Cronometro.java      # mede tempo com System.nanoTime()
 │       ├── InfoMaquina.java     # CPU, núcleos, memória, SO e versão do Java
@@ -29,6 +30,7 @@ TP2_SO/
 │       └── ProdutoEscalar.java  # vetores e produto escalar sequencial/paralelo
 ├── docs/
 │   └── TP2_SO_Relatorio.tex     # relatório do trabalho
+├── scripts/                     # scripts de medição (medir_q1.sh, medir_q2.sh, medir_q3.sh)
 ├── resultados/                  # CSVs gerados pelas execuções
 └── bin/                         # arquivos compilados
 ```
@@ -56,8 +58,29 @@ java -cp bin questao2.Q2Sequencial
 java -cp bin questao2.Q2Threads
 java -cp bin questao3.NavegadorSequencial
 java -cp bin questao3.NavegadorThreads
-
 ```
+
+## Scripts de medição
+
+Cada questão tem um script que compila o projeto, roda as duas versões com vários tamanhos e quantidades de threads e grava os resultados no CSV da questão, em `resultados/`. Os scripts funcionam no Linux, no macOS, no WSL ou no Git Bash, e podem ser chamados de qualquer pasta, porque vão sozinhos para a raiz do projeto. Os resumos com speedup no final precisam de `python3`; sem ele, os CSVs são gravados do mesmo jeito.
+
+```sh
+./scripts/medir_q1.sh   # produto escalar
+./scripts/medir_q2.sh   # multiplicação de matrizes
+./scripts/medir_q3.sh   # navegador simulado
+```
+
+| Script | Padrão | Variáveis para alterar |
+|---|---|---|
+| `medir_q1.sh` | vetores de 1.000 a 100.000.000 elementos; 1, 2, 4, 8 e 16 threads | `TAMANHOS`, `THREADS`, `JAVA_OPTS` |
+| `medir_q2.sh` | matrizes de 200 a 2000; 1, 2, 4, 8 e 16 threads | `TAMANHOS`, `THREADS` |
+| `medir_q3.sh` | lote de 12 páginas, 100 ms por etapa; 1, 2, 3, 4, 6, 12 e 16 threads | `PAGINAS`, `ATRASO`, `THREADS` |
+
+Exemplo: `TAMANHOS="500 1000" THREADS="1 2 4" ./scripts/medir_q2.sh`.
+
+Na Q1, o maior tamanho usa cerca de 800 MB de memória. Se faltar memória, aumente o limite da JVM (`JAVA_OPTS="-Xmx2g" ./scripts/medir_q1.sh`) ou tire esse tamanho da lista.
+
+Para medições confiáveis, feche outros programas, deixe o notebook na tomada e não use o computador enquanto o script roda. Depois, façam commit do CSV para juntar as medições de todas as máquinas.
 
 ## Questão 1 — Produto escalar
 
@@ -85,26 +108,46 @@ O speedup é baixo porque o produto escalar faz apenas uma multiplicação e uma
 
 ## Questão 2 — Multiplicação de matrizes
 
-Os dois programas leem as linhas de A, as colunas de A (iguais às linhas de B) e as colunas de B (no `Q2Threads`, também a quantidade de threads). Entradas inválidas (zero, negativos ou texto) são recusadas e pedidas novamente.
+Os dois programas leem as dimensões: linhas de A, colunas de A (que são as linhas de B) e colunas de B. O `Q2Threads` também lê a quantidade de threads. As matrizes são geradas com valores entre 1 e 1000 e sementes fixas, então as duas versões multiplicam exatamente os mesmos dados. Matrizes de até 10×10 são impressas na tela. Entradas inválidas (zero, negativos ou texto) são recusadas e pedidas novamente.
 
-- **Matrizes:** `int[][]` com valores aleatórios entre 1 e 1000, gerados com sementes fixas; o resultado é `long[][]`. Matrizes com todas as dimensões até 10 são impressas.
-- **Algoritmo:** ordem i-k-j, que percorre B e C linha a linha e aproveita melhor a cache. As duas versões usam o mesmo método para calcular cada linha.
-- **Versão paralela:** as threads pegam blocos de até 8 linhas de C por meio de um `AtomicInteger`; ao terminar um bloco, cada uma pega o próximo. Cada linha é escrita por uma só thread, e a principal espera todas com `join()`. Não são criadas mais threads do que linhas.
-- **Conferência:** no fim, o `Q2Threads` compara a matriz com a da versão sequencial e avisa se forem diferentes.
-- **Medição (`util/Medidor`):** 3 execuções de aquecimento, descartadas, seguidas de 5 medidas (média, mediana e mínimo). Na versão paralela, o tempo inclui criar, executar e esperar as threads.
-- **Registro em CSV:** cada execução acrescenta uma linha em `resultados/q2.csv`. A coluna `tamanho` guarda as linhas de A e a coluna `resultado`, a soma dos elementos de C. Em matrizes não quadradas, as dimensões vão junto do nome do programa.
+- **Cálculo:** cada linha de C é calculada por `multiplicarLinha`, que as duas versões compartilham. Os laços seguem a ordem i-k-j, que percorre B e C linha a linha e aproveita melhor a memória cache. O resultado C é `long[][]`, então os produtos são acumulados sem estouro.
+- **Versão paralela (divisão dinâmica):** as threads pegam blocos de até 8 linhas de C de um contador compartilhado (`AtomicInteger.getAndAdd`). Quando uma thread termina um bloco, pega o próximo livre. Assim, uma thread mais rápida faz mais trabalho e nenhuma fica parada esperando as outras. Cada linha de C é escrita por uma única thread, então não há condição de corrida. Em matrizes pequenas o bloco diminui para que todas as threads tenham trabalho, e nunca são criadas mais threads do que linhas.
+- **Conferência:** no fim, o `Q2Threads` compara a matriz C com a da versão sequencial e avisa se forem diferentes.
+- **Medição e CSV:** usa o mesmo `Medidor` da Q1, com 3 execuções de aquecimento e 5 medidas. Na versão paralela, o tempo inclui criar e esperar as threads. Cada execução acrescenta uma linha em `resultados/q2.csv`:
+  - `tamanho` é o número de linhas de A;
+  - `threads` é o número de threads realmente usadas;
+  - `resultado` é a soma de todos os elementos de C, calculada fora do tempo medido. Ela deve ser igual nas duas versões;
+  - em matrizes não quadradas, as dimensões vão junto do nome do programa (por exemplo, `Q2Threads 100x200x300`).
+
+Para medir na sua máquina, use `./scripts/medir_q2.sh` (veja [Scripts de medição](#scripts-de-medição)).
 
 ### Resultados preliminares
 
-Máquina com 4 CPUs lógicas. Matrizes 1000 x 1000, tempo mediano.
+Matrizes quadradas, tempo mediano em ms, com o speedup (Ts/Tp) entre parênteses.
+
+**AMD Ryzen 7 7735HS (8 núcleos / 16 threads), medido com `medir_q2.sh`:**
+
+| Tamanho | Sequencial | 1 thread | 2 threads | 4 threads | 8 threads | 16 threads |
+|---|---:|---:|---:|---:|---:|---:|
+| 200 | 1,6 | 2,3 (0,69) | 1,2 (1,38) | 0,8 (2,01) | 0,7 (2,33) | 1,0 (1,61) |
+| 500 | 23,2 | 25,5 (0,91) | 13,8 (1,69) | 8,0 (2,91) | 5,1 (4,58) | 5,0 (4,67) |
+| 1000 | 221,6 | 209,9 (1,06) | 103,6 (2,14) | 56,3 (3,94) | 31,9 (6,95) | 30,0 (7,38) |
+| 1500 | 813,6 | 797,2 (1,02) | 407,9 (1,99) | 224,8 (3,62) | 122,3 (6,65) | 109,1 (7,46) |
+| 2000 | 2.641,5 | 2.620,6 (1,01) | 1.318,5 (2,00) | 718,5 (3,68) | 412,2 (6,41) | 296,5 (8,91) |
+
+**Intel Core i7-5557U (2 núcleos / 4 threads), apenas 1000×1000:**
 
 | Versão     | Tempo (ms) | Speedup (Ts/Tp) |
 |------------|-----------:|----------------:|
-| Sequencial |      732,0 |            1,00 |
-| 4 threads  |      233,1 |            3,14 |
+| Sequencial |        732 |            1,00 |
+| 4 threads  |        233 |            3,14 |
 
-A versão sequencial oscilou (mínimo de 589,5 ms), então a medição deve ser repetida. Faltam outros tamanhos e quantidades de threads e pelo menos mais duas máquinas.
+Ao contrário da Q1, a multiplicação de matrizes faz muitas contas para cada dado lido da memória, e o processador vira o gargalo. Por isso, nas matrizes grandes, o speedup cresce quase na proporção do número de threads até chegar ao número de núcleos físicos.
 
+- **Matrizes pequenas (200):** o custo de criar as threads pesa mais que o cálculo. Com 1 thread o programa fica mais lento que o sequencial, e com 16 threads fica mais lento do que com 8.
+- **Acima de 8 threads:** os dois threads de hardware de cada núcleo dividem as mesmas unidades de cálculo, e o ganho é pequeno. A exceção é a matriz de 2000, que ultrapassa os 8 núcleos (8,91): enquanto um thread de hardware espera um dado da memória, o outro calcula.
+
+A medição no i7-5557U precisa ser repetida. Um speedup de 3,14 em apenas 2 núcleos físicos é improvável. Os tempos do sequencial também variaram muito (média de 718 ms e mínimo de 589 ms), o que sugere interferência durante a execução. Pelo tempo mínimo, o speedup seria 2,58.
 
 ## Questão 3 — Navegador de internet simulado
 
@@ -123,6 +166,11 @@ Na versão sequencial, a janela é redesenhada à força (`paintImmediately`) a 
 Na versão com threads, uma linha de status mostra o tamanho do pool, quantas threads estão ocupadas e quantas páginas esperam na fila. A interface só é alterada pela thread da interface: as threads do pool enviam as atualizações com `SwingUtilities.invokeLater`.
 
 ### Medição de desempenho
+
+Há duas formas de medir. Ambas usam o mesmo carregamento simulado (`NavegadorSimulado.carregarPagina`) e gravam em `resultados/q3.csv`.
+
+- **Na janela:** o botão "Abrir lote (medir tempo)", descrito abaixo. As linhas do CSV ficam com o programa `NavegadorSequencial` ou `NavegadorThreads`.
+- **Pelo terminal:** o `questao3.MedirLote`, usado pelo `./scripts/medir_q3.sh`. Ele carrega o lote sem abrir a janela: num laço na thread principal (sequencial) ou num pool de N threads, como a janela. As linhas ficam com o programa `MedirLote-sequencial` ou `MedirLote-threads`. Exemplo: `java -cp bin questao3.MedirLote threads 12 100 4` (modo, páginas, atraso em ms, threads).
 
 O botão **"Abrir lote (medir tempo)"** abre N páginas de uma vez e mede o tempo até todas terminarem. Ao final, o programa mostra o tempo que o lote levaria carregando uma página por vez (páginas × 3 etapas × atraso) e o speedup estimado. Cada lote acrescenta uma linha em `resultados/q3.csv`, com as mesmas colunas de dados da máquina da Q1, mais:
 
