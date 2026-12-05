@@ -17,12 +17,15 @@ TP2_SO/
 │   │   ├── Q2Sequencial.java
 │   │   └── Q2Threads.java
 │   ├── questao3/
-│   │   ├── NavegadorSequencial.java
-│   │   └── NavegadorThreads.java
+│   │   ├── NavegadorSequencial.java   # inicia a interface no modo sequencial
+│   │   ├── NavegadorThreads.java      # inicia a interface no modo com threads
+│   │   ├── NavegadorInterface.java    # janela Swing usada pelos dois modos
+│   │   └── NavegadorSimulado.java     # aba e carregamento simulado de páginas
 │   └── util/
 │       ├── Cronometro.java      # mede tempo com System.nanoTime()
 │       ├── InfoMaquina.java     # CPU, núcleos, memória, SO e versão do Java
 │       ├── Medidor.java         # aquecimento + repetições (média, mediana, mínimo)
+│       ├── RegistroCsv.java     # gravação dos resultados em CSV
 │       └── ProdutoEscalar.java  # vetores e produto escalar sequencial/paralelo
 ├── docs/
 │   └── TP2_SO_Relatorio.tex     # relatório do trabalho
@@ -36,7 +39,7 @@ Para compilar uma questão específica:
 mkdir -p bin
 javac -d bin src/util/*.java src/questao1/*.java
 javac -d bin src/util/Cronometro.java src/questao2/*.java
-javac -d bin src/questao3/*.java
+javac -d bin src/util/*.java src/questao3/*.java
 ```
 
 Para compilar todos os arquivos:
@@ -79,3 +82,38 @@ Máquina: AMD Ryzen 7 7735HS (8 núcleos / 16 threads), 7 GB de RAM, OpenJDK 25.
 | 16 threads |       29,5 |            1,08 |
 
 O speedup é baixo porque o produto escalar faz apenas uma multiplicação e uma soma para cada par de elementos lido. O gargalo é a largura de banda da memória, não a CPU: com poucas threads a memória já está saturada, e mais threads não aceleram o cálculo. Faltam medir outros tamanhos de vetor e pelo menos mais duas máquinas, como pede o enunciado.
+
+## Questão 3 — Navegador de internet simulado
+
+As duas versões abrem a mesma janela (Swing), com uma aba para cada página e um painel "Atividade e threads" que mostra qual thread executou cada etapa. As mesmas mensagens também são impressas no terminal. Cada página passa por três etapas simuladas com `Thread.sleep`: resolver o endereço, baixar o HTML e os recursos, e renderizar. O tempo de cada etapa é configurável. Não há acesso real à internet.
+
+| | `NavegadorSequencial` | `NavegadorThreads` |
+|---|---|---|
+| Quem carrega as páginas | A própria thread da interface (`AWT-EventQueue-0`) | Um pool de threads (`Navegador-1`, `Navegador-2`, …) |
+| Interface durante o carregamento | **Congela**: cliques e digitação só são atendidos quando o carregamento termina | Continua respondendo |
+| Várias páginas | Uma por vez | Até N ao mesmo tempo; as demais ficam "NA FILA" |
+| Cancelar carregamento | Impossível, porque a janela não responde | Botão "Cancelar carregamento", que interrompe a thread ou retira a página da fila |
+| Número de threads | 1 | Escolhido na tela; pode ser alterado durante a execução |
+
+Na versão sequencial, a janela é redesenhada à força (`paintImmediately`) a cada etapa, só para que o progresso apareça. Ela continua sem processar nenhum evento. Cliques feitos durante o congelamento ficam na fila e são executados quando o carregamento termina, como num programa travado de verdade.
+
+Na versão com threads, uma linha de status mostra o tamanho do pool, quantas threads estão ocupadas e quantas páginas esperam na fila. A interface só é alterada pela thread da interface: as threads do pool enviam as atualizações com `SwingUtilities.invokeLater`.
+
+### Medição de desempenho
+
+O botão **"Abrir lote (medir tempo)"** abre N páginas de uma vez e mede o tempo até todas terminarem. Ao final, o programa mostra o tempo que o lote levaria carregando uma página por vez (páginas × 3 etapas × atraso) e o speedup estimado. Cada lote acrescenta uma linha em `resultados/q3.csv`, com as mesmas colunas de dados da máquina da Q1, mais:
+
+- `nao_concluidas`: páginas canceladas ou com erro no lote;
+- `pool_alterado`: `true` se o número de threads mudou durante o lote.
+
+Nesses dois casos o tempo não é comparável e deve ser descartado.
+
+Exemplo: lote de 6 páginas com 200 ms por etapa.
+
+| Versão | Threads | Tempo (ms) | Uma por vez (ms) | Speedup |
+|---|---:|---:|---:|---:|
+| Sequencial (3 páginas) | 1 | 1.844 | 1.800 | 0,98 |
+| Com threads | 3 | 1.211 | 3.600 | 2,97 |
+
+Como as etapas são esperas (`sleep`) e não cálculo, o speedup fica próximo do número de threads, até o número de páginas. Diferente da Q1, aqui o número de núcleos da CPU quase não influencia, porque as threads passam a maior parte do tempo esperando, como num download real.
+
