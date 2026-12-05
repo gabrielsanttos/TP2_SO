@@ -1,0 +1,3 @@
+data_hora,programa,tamanho,threads,media_ms,mediana_ms,minimo_ms,resultado,cpu,nucleos_logicos,memoria_max_jvm_mb,sistema_operacional,java
+2026-12-04T21:24:16,Q2Sequencial,1000,1,718.322,731.968,589.490,250406225610824,Intel(R) Core(TM) i7-5557U CPU @ 3.10GHz,4,3970,Linux 6.8.0-151-generic (amd64),Ubuntu 21.0.13.1
+2026-12-04T21:26:04,Q2Threads,1000,4,307.765,233.084,228.511,250406225610824,Intel(R) Core(TM) i7-5557U CPU @ 3.10GHz,4,3970,Linux 6.8.0-151-generic (amd64),Ubuntu 21.0.13.1
