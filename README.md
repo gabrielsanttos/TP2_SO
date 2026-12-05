@@ -21,10 +21,12 @@ TP2_SO/
 │   │   └── NavegadorThreads.java
 │   └── util/
 │       ├── Cronometro.java      # mede tempo com System.nanoTime()
+│       ├── InfoMaquina.java     # CPU, núcleos, memória, SO e versão do Java
 │       ├── Medidor.java         # aquecimento + repetições (média, mediana, mínimo)
 │       └── ProdutoEscalar.java  # vetores e produto escalar sequencial/paralelo
 ├── docs/
 │   └── TP2_SO_Relatorio.tex     # relatório do trabalho
+├── resultados/                  # CSVs gerados pelas execuções
 └── bin/                         # arquivos compilados
 ```
 
@@ -62,6 +64,7 @@ Os dois programas leem a quantidade de elementos dos vetores (e, no `Q1Threads`,
 - **Versão paralela:** os vetores são divididos em faixas contíguas, uma por thread, e a última thread também pega o resto da divisão. Cada thread grava o seu resultado parcial na própria posição de um vetor `long[]`, então não há condição de corrida. A thread principal espera todas com `join()` e soma os parciais.
 - **Conferência:** no fim, o `Q1Threads` compara o seu resultado com o da versão sequencial e avisa se forem diferentes.
 - **Medição (`util/Medidor`):** 3 execuções de aquecimento da JVM, que são descartadas, seguidas de 5 execuções medidas. O programa mostra a média, a mediana e o mínimo. Na versão paralela, o tempo inclui criar, executar e esperar as threads.
+- **Registro em CSV:** cada execução acrescenta uma linha em `resultados/q1.csv`. O arquivo é criado com o cabeçalho na primeira vez. Cada linha tem a data e hora, o programa, o tamanho do vetor, as threads (1 na versão sequencial), a média, a mediana e o mínimo em ms, o resultado e os dados da máquina: modelo da CPU, núcleos lógicos, memória máxima da JVM, sistema operacional e versão do Java. Os números usam ponto como separador decimal. O caminho é relativo à pasta de onde o programa é executado, então rode a partir da raiz do projeto. O modelo da CPU é lido de `/proc/cpuinfo` no Linux, da variável `PROCESSOR_IDENTIFIER` no Windows e do `sysctl` no macOS.
 
 ### Resultados preliminares
 

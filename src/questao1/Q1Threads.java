@@ -32,6 +32,7 @@ public class Q1Threads {
         System.out.println("Resultado do produto escalar = " + r.valor());
         System.out.println("Threads utilizadas: " + numThreads);
         Medidor.imprimir(r);
+        Medidor.salvarCsv("resultados/q1.csv", "Q1Threads", tamVetores, numThreads, r);
 
         // Conferência: o resultado paralelo tem que ser igual ao sequencial
         long esperado = ProdutoEscalar.produtoEscalar(vetor1, vetor2);

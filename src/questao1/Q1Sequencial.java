@@ -19,5 +19,6 @@ public class Q1Sequencial {
 
         System.out.println("Resultado do produto escalar = " + r.valor());
         Medidor.imprimir(r);
+        Medidor.salvarCsv("resultados/q1.csv", "Q1Sequencial", tamVetores, 1, r);
     }
 }
