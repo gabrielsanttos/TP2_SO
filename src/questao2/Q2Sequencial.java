@@ -1,12 +1,12 @@
 package questao2;
 
-import util.Cronometro;
+import util.Medidor;
 
 import java.util.Arrays;
 import java.util.Random;
 import java.util.Scanner;
 
-// Uso: java -cp out questao2.Q2Sequencial (o programa pergunta os tamanhos)
+// Uso: java -cp bin questao2.Q2Sequencial (o programa pergunta os tamanhos)
 public class Q2Sequencial {
 
     public static void main(String[] args) {
@@ -18,10 +18,13 @@ public class Q2Sequencial {
         int[][] a = criarMatriz(linhas, n, 1);
         int[][] b = criarMatriz(n, colunas, 2);
 
-        Cronometro cronometro = new Cronometro();
-        cronometro.iniciar();
-        long[][] c = multiplicar(a, b);
-        cronometro.parar();
+        // Guarda a ultima matriz calculada, pois o Medidor so devolve um long
+        long[][][] saida = new long[1][][];
+        Medidor.Resultado r = Medidor.medir(() -> {
+            saida[0] = multiplicar(a, b);
+            return saida[0][0][0];
+        });
+        long[][] c = saida[0];
 
         // So imprime matrizes pequenas
         if (linhas <= 10 && n <= 10 && colunas <= 10) {
@@ -29,7 +32,15 @@ public class Q2Sequencial {
             System.out.println("B = " + Arrays.deepToString(b));
             System.out.println("C = " + Arrays.deepToString(c));
         }
-        System.out.printf("Tempo sequencial: %.3f ms%n", cronometro.getMilissegundos());
+        Medidor.imprimir(r);
+
+        // No CSV, a coluna "resultado" guarda a soma dos elementos de C (calculada fora do tempo)
+        Medidor.Resultado registro = new Medidor.Resultado(
+                somar(c), r.mediaMs(), r.medianaMs(), r.minimoMs());
+        // Matrizes nao quadradas levam as dimensoes junto do nome do programa
+        String programa = linhas == n && n == colunas
+                ? "Q2Sequencial" : "Q2Sequencial " + linhas + "x" + n + "x" + colunas;
+        Medidor.salvarCsv("resultados/q2.csv", programa, linhas, 1, registro);
     }
 
     // Repete a pergunta ate receber um numero inteiro maior que zero
@@ -45,7 +56,7 @@ public class Q2Sequencial {
             } catch (NumberFormatException e) {
                 // cai na mensagem abaixo
             }
-            System.out.println("Digite um numero inteiro maior que zero ");
+            System.out.println("Digite um numero inteiro maior que zero.");
         }
     }
 
@@ -71,39 +82,35 @@ public class Q2Sequencial {
         return c;
     }
 
-    // Calcula as linhas [inicio, fim) de C.
-    // Ordem i-k-j: percorre B e C linha a linha, aproveitando melhor a cache
+    // Calcula as linhas [inicio, fim) de C. Usado tambem pela versao paralela
     static void multiplicarLinhas(int[][] a, int[][] b, long[][] c, int inicio, int fim) {
-        int n = b.length; // igual a a[0].length
-        int colunas = b[0].length;
-
         for (int i = inicio; i < fim; i++) {
-            long[] linhaC = c[i];
-            for (int k = 0; k < n; k++) {
-                long valorA = a[i][k];
-                int[] linhaB = b[k];
-                for (int j = 0; j < colunas; j++) {
-                    linhaC[j] += valorA * linhaB[j];
-                }
+            multiplicarLinha(a[i], b, c[i]);
+        }
+    }
+
+    // Calcula uma linha de C. Ordem k-j: percorre B e C linha a linha, aproveitando melhor a cache
+    // Em um metodo proprio, a JIT otimiza este laco igualmente nas duas versoes
+    static void multiplicarLinha(int[] linhaA, int[][] b, long[] linhaC) {
+        int colunas = linhaC.length;
+
+        for (int k = 0; k < b.length; k++) {
+            long valorA = linhaA[k];
+            int[] linhaB = b[k];
+            for (int j = 0; j < colunas; j++) {
+                linhaC[j] += valorA * linhaB[j];
             }
         }
     }
 
-    // Versao original (ordem i-j-k), mantida apenas para comparacao
-    static long[][] multiplicarIJK(int[][] a, int[][] b) {
-        int linhas = a.length;
-        int colunas = b[0].length;
-        int n = b.length;
-        long[][] c = new long[linhas][colunas];
-
-        for (int i = 0; i < linhas; i++) {
-            for (int j = 0; j < colunas; j++) {
-                for (int k = 0; k < n; k++) {
-                    c[i][j] += (long) a[i][k] * b[k][j];
-                }
+    // Soma todos os elementos, para registrar um resumo do resultado
+    static long somar(long[][] matriz) {
+        long soma = 0;
+        for (long[] linha : matriz) {
+            for (long valor : linha) {
+                soma += valor;
             }
         }
-
-        return c;
+        return soma;
     }
 }
