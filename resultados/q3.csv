@@ -10,3 +10,11 @@ data_hora,programa,paginas,threads,atraso_ms,tempo_ms,tempo_sequencial_esperado_
 2026-12-04T22:16:28,MedirLote-threads,12,6,100,618.429,3600,5.821,0,false,AMD Ryzen 7 7735HS with Radeon Graphics,16,1810,Linux 7.0.0-44-generic (amd64),Ubuntu 25.0.5.1
 2026-12-04T22:16:28,MedirLote-threads,12,12,100,319.960,3600,11.251,0,false,AMD Ryzen 7 7735HS with Radeon Graphics,16,1810,Linux 7.0.0-44-generic (amd64),Ubuntu 25.0.5.1
 2026-12-04T22:16:28,MedirLote-threads,12,16,100,320.889,3600,11.219,0,false,AMD Ryzen 7 7735HS with Radeon Graphics,16,1810,Linux 7.0.0-44-generic (amd64),Ubuntu 25.0.5.1
+2026-12-04T22:32:47,MedirLote-sequencial,12,1,100,3638.562,3600,0.989,0,false,Intel(R) Core(TM) i7-5557U CPU @ 3.10GHz,4,3970,Linux 6.8.0-151-generic (amd64),Ubuntu 21.0.13.1
+2026-12-04T22:32:51,MedirLote-threads,12,1,100,3647.593,3600,0.987,0,false,Intel(R) Core(TM) i7-5557U CPU @ 3.10GHz,4,3970,Linux 6.8.0-151-generic (amd64),Ubuntu 21.0.13.1
+2026-12-04T22:32:53,MedirLote-threads,12,2,100,1841.391,3600,1.955,0,false,Intel(R) Core(TM) i7-5557U CPU @ 3.10GHz,4,3970,Linux 6.8.0-151-generic (amd64),Ubuntu 21.0.13.1
+2026-12-04T22:32:54,MedirLote-threads,12,3,100,1241.811,3600,2.899,0,false,Intel(R) Core(TM) i7-5557U CPU @ 3.10GHz,4,3970,Linux 6.8.0-151-generic (amd64),Ubuntu 21.0.13.1
+2026-12-04T22:32:55,MedirLote-threads,12,4,100,968.645,3600,3.717,0,false,Intel(R) Core(TM) i7-5557U CPU @ 3.10GHz,4,3970,Linux 6.8.0-151-generic (amd64),Ubuntu 21.0.13.1
+2026-12-04T22:32:56,MedirLote-threads,12,6,100,641.459,3600,5.612,0,false,Intel(R) Core(TM) i7-5557U CPU @ 3.10GHz,4,3970,Linux 6.8.0-151-generic (amd64),Ubuntu 21.0.13.1
+2026-12-04T22:32:57,MedirLote-threads,12,12,100,341.715,3600,10.535,0,false,Intel(R) Core(TM) i7-5557U CPU @ 3.10GHz,4,3970,Linux 6.8.0-151-generic (amd64),Ubuntu 21.0.13.1
+2026-12-04T22:32:57,MedirLote-threads,12,16,100,333.536,3600,10.793,0,false,Intel(R) Core(TM) i7-5557U CPU @ 3.10GHz,4,3970,Linux 6.8.0-151-generic (amd64),Ubuntu 21.0.13.1
